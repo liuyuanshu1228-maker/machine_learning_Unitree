@@ -1,0 +1,10 @@
+# Full mode: longer training and multiple perception-model seeds.
+# Defined for reproducibility. See docs/research_log.md for whether it was executed.
+mode: full
+seeds:
+  perception_seeds: [0, 1, 2]
+  selector_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+training:
+  epochs: {light: 30, medium: 30, heavy: 30}
+benchmark:
+  repeats: 1000

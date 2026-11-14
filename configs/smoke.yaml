@@ -1,0 +1,15 @@
+# Smoke mode: validates that every stage runs end-to-end. Results are NOT meaningful.
+mode: smoke
+data:
+  train_subset: 1000
+  test_subset: 500
+training:
+  epochs: {light: 1, medium: 1, heavy: 1}
+benchmark:
+  warmup: 3
+  repeats: 20
+selector:
+  epochs: 3
+  patience: 2
+seeds:
+  selector_seeds: [0]

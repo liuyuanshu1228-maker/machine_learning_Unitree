@@ -1,0 +1,68 @@
+# Base configuration. Mode files (smoke / quick / full) override selected keys.
+mode: base
+
+paths:
+  data_dir: data
+  artifacts_dir: artifacts      # checkpoints and per-sample arrays (git-ignored)
+  results_dir: results          # small CSV/JSON outputs (tracked)
+  figures_dir: figures
+
+seeds:
+  partition_seed: 0
+  train_seed: 0
+  selector_seeds: [0, 1, 2, 3, 4]
+
+data:
+  dataset: cifar10
+  archive_md5: c58f30108f718f92721af3b95e74349a
+  partition_sizes:
+    train: 40000
+    val: 5000
+    sched_train: 4000
+    sched_val: 1000
+  test_subset: null             # null = full 10k test set
+  train_subset: null            # null = full train partition
+
+models:
+  light:  {arch: small_cnn, width: 32}
+  medium: {arch: resnet18_cifar, width: 16}
+  heavy:  {arch: resnet18_cifar, width: 32}
+
+training:
+  batch_size: 128
+  optimizer: sgd
+  lr_max: 0.1
+  momentum: 0.9
+  nesterov: true
+  weight_decay: 0.0005
+  schedule: onecycle
+  epochs: {light: 15, medium: 12, heavy: 10}
+  num_threads: 4
+
+corruptions:
+  types: [gaussian_noise, motion_blur, low_light, contrast, occlusion]
+  severities: [1, 2, 3, 4, 5]
+  seen_types: [gaussian_noise, motion_blur, low_light, contrast]
+  seen_severities: [1, 3, 5]
+  seed: 1234
+
+benchmark:
+  thread_settings: [1, 2, 3, 4]
+  seen_threads: [1, 2, 4]
+  warmup: 20
+  repeats: 300
+  deadlines_ms: null            # set on Day 03 from measured latencies
+  unseen_deadlines_ms: null
+
+utility:
+  lambda_cost: 0.1              # penalty per unit of (latency / deadline)
+  mu_late: 0.2                  # extra penalty for a missed deadline
+
+selector:
+  hidden: [64, 64]
+  dropout: 0.1
+  lr: 0.001
+  weight_decay: 0.0001
+  epochs: 60
+  batch_size: 256
+  patience: 10

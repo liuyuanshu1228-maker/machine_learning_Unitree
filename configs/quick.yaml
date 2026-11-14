@@ -1,0 +1,3 @@
+# Quick mode: genuine preliminary results within a reduced compute budget.
+# Perception models are trained with a single seed (results are preliminary).
+mode: quick
