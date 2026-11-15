@@ -27,3 +27,7 @@ Thumbs.db
 # Secrets
 .env
 *.key
+
+# Smoke-mode outputs are pipeline checks, not results
+/results/smoke/
+/figures/smoke/

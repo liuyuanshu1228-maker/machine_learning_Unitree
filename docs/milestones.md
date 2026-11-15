@@ -6,8 +6,8 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 | Milestone | Objective | Status |
 |---|---|---|
 | Day 01 | Research foundation, literature review, methodology, environment | complete |
-| Day 02 | Data pipeline, perception models, supervised training baselines | in progress |
-| Day 03 | Corruption robustness and latency benchmarking | not started |
+| Day 02 | Data pipeline, perception models, supervised training baselines | complete |
+| Day 03 | Corruption robustness and latency benchmarking | in progress |
 | Day 04 | Learned (MLP) adaptive model selector | not started |
 | Day 05 | System-level evaluation, baselines, closed-loop simulation | not started |
 | Day 06 | Generalisation, ablation, failure analysis | not started |
@@ -26,10 +26,17 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 - [x] Seeds and reproducibility requirements
 
 ### Day 02
-- [ ] Dataset loading with checksum verification (no automatic download)
-- [ ] Stratified, disjoint partitions; normalisation from train only
-- [ ] Vectorised augmentation (random crop + flip)
-- [ ] Light / medium / heavy models with parameter and size accounting
-- [ ] Resumable training loop (SGD + Nesterov, one-cycle LR, checkpointing)
-- [ ] Classification, calibration and confidence metrics
-- [ ] Baseline training runs, curves, and test-set evaluation with latency
+- [x] Dataset loading with checksum verification (no automatic download)
+- [x] Stratified, disjoint partitions; normalisation from train only
+- [x] Vectorised augmentation (random crop + flip)
+- [x] Light / medium / heavy models with parameter and size accounting
+- [x] Resumable training loop (SGD + Nesterov, one-cycle LR, checkpointing)
+- [x] Classification, calibration and confidence metrics
+- [x] Baseline training runs, curves, and test-set evaluation with latency
+
+### Day 03
+- [ ] Five reproducible corruptions x five severities
+- [ ] Batch-1 latency under 1/2/3/4 CPU threads (real measurements)
+- [ ] Per-sample predictions of all models under all conditions (sched + test)
+- [ ] Accuracy, confidence, entropy and ECE vs severity
+- [ ] Deadlines chosen from measured latency; static deadline-aware accuracy
