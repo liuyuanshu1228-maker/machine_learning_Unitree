@@ -92,3 +92,52 @@ Observations:
   Guo et al. (2017).
 - Light-model validation loss fluctuated strongly in early epochs (high learning rate
   in the one-cycle warm-up) and converged by the end.
+
+---
+
+## Day 03: Robustness and resource benchmarking
+
+### Latency under thread budgets (actual; `results/quick/benchmark/latency_summary.csv`)
+Median batch-1 latency in ms (300 timed calls per cell, interleaved, real test images):
+
+| Threads | light | medium | heavy |
+|---|---|---|---|
+| 1 | 0.37 | 1.60 | 4.96 |
+| 2 | 0.25 | 1.17 | 3.11 |
+| 3 | 0.23 | 1.05 | 2.47 |
+| 4 | 0.21 | 0.96 | 2.15 |
+
+The 4-thread heavy median (2.15 ms) is lower than the Day 02 measurement (2.83 ms);
+batch-1 latency on a shared VM drifts by tens of percent between runs. All system-level
+experiments use the Day 03 distributions, which were measured interleaved to spread drift
+across conditions.
+
+### Deadline selection (decided here, before any selector training)
+Seen deadlines D ∈ {1, 2, 4, 8} ms were chosen to fall between the measured cost levels:
+at D = 1 ms only the light model fits; D = 2 ms admits medium at 2-4 threads; D = 4 ms
+admits heavy at 2-4 threads but not at 1 thread; D = 8 ms admits everything. Unseen
+deadlines for Day 06: {1.5, 3, 6, 12} ms. Thread budget T = 3 is held out.
+
+### Robustness (test partition, `results/quick/robustness/condition_metrics_test.csv`)
+- Mean accuracy over all 25 corrupted conditions: light 0.368, medium 0.390,
+  heavy 0.406, compared with 0.798 / 0.866 / 0.879 on clean data. The clean-data
+  accuracy advantage of the heavy model shrinks from +8.1 points over light to +3.8.
+- **Model ranking changes with the environment (relevant to H3):** under Gaussian noise
+  at severity >= 3, motion blur at severity >= 2 and low light at severity >= 2, the
+  light model is the most accurate of the three. Under contrast reduction the larger
+  models keep a clear advantage.
+- **Calibration collapses under corruption:** mean ECE over corrupted conditions is
+  0.217 (light), 0.344 (medium), 0.325 (heavy). The larger models stay confident while
+  accuracy falls, so confidence-based escalation is likely to be least reliable exactly
+  when inputs are degraded.
+- **Corruption design limitation:** `low_light` reduces all models to 25-31% accuracy
+  already at severity 1 and to near chance from severity 3, so it is much harsher than the
+  other corruptions and gives little gradation. The parameters were fixed before
+  evaluation and were *not* retuned after seeing test results, to avoid tuning on the
+  test partition. Any future recalibration must use only the scheduler partitions.
+
+### Static deadline-aware accuracy
+With independence of latency and correctness, P(correct and on time) = acc x F(D).
+At 1 thread with D = 4 ms the heavy model delivers essentially nothing on time
+(median 4.96 ms) while the medium model delivers about 0.87 on clean data. This is a
+direct instance of H1/H2: the most accurate model is the worst choice under that budget.

@@ -7,7 +7,7 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 |---|---|---|
 | Day 01 | Research foundation, literature review, methodology, environment | complete |
 | Day 02 | Data pipeline, perception models, supervised training baselines | complete |
-| Day 03 | Corruption robustness and latency benchmarking | in progress |
+| Day 03 | Corruption robustness and latency benchmarking | complete |
 | Day 04 | Learned (MLP) adaptive model selector | not started |
 | Day 05 | System-level evaluation, baselines, closed-loop simulation | not started |
 | Day 06 | Generalisation, ablation, failure analysis | not started |
@@ -35,8 +35,8 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 - [x] Baseline training runs, curves, and test-set evaluation with latency
 
 ### Day 03
-- [ ] Five reproducible corruptions x five severities
-- [ ] Batch-1 latency under 1/2/3/4 CPU threads (real measurements)
-- [ ] Per-sample predictions of all models under all conditions (sched + test)
-- [ ] Accuracy, confidence, entropy and ECE vs severity
-- [ ] Deadlines chosen from measured latency; static deadline-aware accuracy
+- [x] Five reproducible corruptions x five severities
+- [x] Batch-1 latency under 1/2/3/4 CPU threads (real measurements)
+- [x] Per-sample predictions of all models under all conditions (sched + test)
+- [x] Accuracy, confidence, entropy and ECE vs severity
+- [x] Deadlines chosen from measured latency; static deadline-aware accuracy
