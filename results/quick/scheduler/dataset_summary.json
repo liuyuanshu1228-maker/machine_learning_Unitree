@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    "clean",
+    "contrast_s1",
+    "contrast_s3",
+    "contrast_s5",
+    "gaussian_noise_s1",
+    "gaussian_noise_s3",
+    "gaussian_noise_s5",
+    "low_light_s1",
+    "low_light_s3",
+    "low_light_s5",
+    "motion_blur_s1",
+    "motion_blur_s3",
+    "motion_blur_s5"
+  ],
+  "n_sched_train_rows": 52000,
+  "n_sched_val_rows": 13000,
+  "base_rates_sched_train": {
+    "light": 0.3797000050544739,
+    "medium": 0.4049000144004822,
+    "heavy": 0.42160001397132874
+  },
+  "note": "targets = measured correctness of each model; features = runtime-available only"
+}
