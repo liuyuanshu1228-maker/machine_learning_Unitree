@@ -8,7 +8,7 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 | Day 01 | Research foundation, literature review, methodology, environment | complete |
 | Day 02 | Data pipeline, perception models, supervised training baselines | complete |
 | Day 03 | Corruption robustness and latency benchmarking | complete |
-| Day 04 | Learned (MLP) adaptive model selector | not started |
+| Day 04 | Learned (MLP) adaptive model selector | complete |
 | Day 05 | System-level evaluation, baselines, closed-loop simulation | not started |
 | Day 06 | Generalisation, ablation, failure analysis | not started |
 | Day 07 | Research report, reproducibility, tests, CI | not started |
@@ -40,3 +40,11 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 - [x] Per-sample predictions of all models under all conditions (sched + test)
 - [x] Accuracy, confidence, entropy and ECE vs severity
 - [x] Deadlines chosen from measured latency; static deadline-aware accuracy
+
+### Day 04
+- [x] Runtime-only features and leakage-safe targets (sched_train / sched_val)
+- [x] Utility function and expected-utility decision rule (docs/utility_function.md)
+- [x] Correctness MLP (BCE) with architecture comparison over 5 seeds
+- [x] Direct utility-regression alternative (MSE)
+- [x] Overheads measured and included in end-to-end latency
+- [x] Validation decision-quality comparison against static policies

@@ -141,3 +141,46 @@ With independence of latency and correctness, P(correct and on time) = acc x F(D
 At 1 thread with D = 4 ms the heavy model delivers essentially nothing on time
 (median 4.96 ms) while the medium model delivers about 0.87 on clean data. This is a
 direct instance of H1/H2: the most accurate model is the worst choice under that budget.
+
+---
+
+## Day 04: Adaptive machine learning
+
+### Selector training data (actual)
+- `sched_train`: 4,000 images x 13 seen conditions = 52,000 records; `sched_val`:
+  13,000 records. Targets: measured correctness of each model (base rates on
+  sched_train: light 0.380, medium 0.405, heavy 0.422, pooled over conditions).
+- Measured overheads (median, ms): feature extraction + standardise + MLP decision
+  ≈ 0.09; image statistics only ≈ 0.02-0.03.
+- The selector script cannot finish within one command window, so each trained model is
+  cached and the script resumes. Training is deterministic per seed, so resumption does
+  not change results.
+
+### Correctness-model architecture comparison (sched_val, 5 seeds, mean)
+| Architecture | Val BCE | AUROC light / medium / heavy | ECE light / medium / heavy |
+|---|---|---|---|
+| linear (logistic) | 0.5705 | 0.774 / 0.736 / 0.734 | 0.017 / 0.009 / 0.014 |
+| MLP [32] | 0.4964 | 0.816 / 0.825 / 0.826 | 0.011 / 0.014 / 0.022 |
+| MLP [64, 64] | 0.4839 | 0.826 / 0.834 / 0.836 | 0.008 / 0.008 / 0.009 |
+| MLP [128, 128, 128] | 0.4810 | 0.829 / 0.837 / 0.838 | 0.010 / 0.006 / 0.011 |
+
+The non-linear models are clearly better than logistic regression (BCE 0.57 → 0.48).
+Gains flatten beyond [64, 64]. [128, 128, 128] was selected by the pre-declared rule
+(lowest mean validation BCE), although its advantage over [64, 64] is within about 3
+standard deviations of seed noise and practically negligible. Validation loss is below
+training loss because dropout (p = 0.1) is active during training.
+
+### Decision quality on sched_val (seen budgets T ∈ {1,2,4} x D ∈ {1,2,4,8} ms, 5 seeds)
+| Strategy | Utility | Deadline-aware acc | Violation rate | Mean latency |
+|---|---|---|---|---|
+| always light | 0.366 | 0.380 | 0.000 | 0.29 ms |
+| always medium | 0.221 | 0.323 | 0.201 | 1.30 ms |
+| always heavy | -0.100 | 0.180 | 0.577 | 3.50 ms |
+| F direct (utility regression) | 0.382 ± 0.001 | 0.408 | 0.001 | 0.78 ms |
+| **F learned (decomposed)** | **0.382 ± 0.001** | **0.408** | **0.001** | 0.79 ms |
+
+Interpretation (validation only; the test evaluation is Day 05): the learned selector
+improves utility over the best static policy by about 0.016 (4% relative) and
+deadline-aware accuracy by about 2.8 points, while almost never missing a deadline.
+The improvement is modest because (i) under many seen budgets only the light model fits,
+and (ii) under heavy corruption all models are near chance, so escalation rarely helps.
