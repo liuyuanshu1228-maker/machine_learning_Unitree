@@ -1,0 +1,15 @@
+{
+  "probe_decision_ms": {
+    "1": 0.24822,
+    "2": 0.259586,
+    "3": 0.256164,
+    "4": 0.2327055
+  },
+  "stats_ms": {
+    "1": 0.090227,
+    "2": 0.0849915,
+    "3": 0.084553,
+    "4": 0.0849935
+  },
+  "method": "median of 300 single-sample calls of the full decision path, model forwards excluded"
+}
