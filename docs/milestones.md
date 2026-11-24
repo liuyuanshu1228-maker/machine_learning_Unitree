@@ -9,7 +9,7 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 | Day 02 | Data pipeline, perception models, supervised training baselines | complete |
 | Day 03 | Corruption robustness and latency benchmarking | complete |
 | Day 04 | Learned (MLP) adaptive model selector | complete |
-| Day 05 | System-level evaluation, baselines, closed-loop simulation | not started |
+| Day 05 | System-level evaluation, baselines, closed-loop simulation | complete |
 | Day 06 | Generalisation, ablation, failure analysis | not started |
 | Day 07 | Research report, reproducibility, tests, CI | not started |
 
@@ -48,3 +48,10 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 - [x] Direct utility-regression alternative (MSE)
 - [x] Overheads measured and included in end-to-end latency
 - [x] Validation decision-quality comparison against static policies
+
+### Day 05
+- [x] Strategies A-G with tuning on sched_val only
+- [x] Test evaluation over seen conditions and budgets, 5 seeds, paired bootstrap
+- [x] Real end-to-end latency validation; overhead measurement corrected and documented
+- [x] Closed-loop grid-world simulation with an explicit perception-to-action mechanism
+- [x] Clear separation of classification proxy metrics and simulation metrics

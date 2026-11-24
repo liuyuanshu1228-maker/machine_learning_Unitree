@@ -184,3 +184,57 @@ improves utility over the best static policy by about 0.016 (4% relative) and
 deadline-aware accuracy by about 2.8 points, while almost never missing a deadline.
 The improvement is modest because (i) under many seen budgets only the light model fits,
 and (ii) under heavy corruption all models are near chance, so escalation rarely helps.
+
+---
+
+## Day 05: System-level experiments
+
+### Baseline tuning (sched_val only)
+- Confidence cascade: τ = 0.52.
+- Rule-based strategy, first design: rules could only *escalate* degraded images.
+  Tuning on sched_val switched every degradation rule off (validation utility 0.363,
+  below always-light 0.366), so the strategy was a strawman. **Before any test
+  evaluation** the rule family was widened so that the degraded and normal actions are
+  also tuned. The tuned rule routes dark or noisy-looking images to the light model and
+  other images to medium if it fits (validation utility 0.370-0.373). This change used
+  validation data only.
+
+### Latency-model validation and overhead correction (important)
+The first test evaluation used the Day 04 overhead (0.09 ms, measured for features + MLP
+only). Timing the **real** end-to-end adaptive pipeline on 280 test images per budget
+showed real medians about 0.3 ms above simulation and real violation rates far above
+simulated ones (e.g. 18% vs 0% at T = 4, D = 1 ms). Cause: the per-sample latency-model
+lookup and expected-utility computation were not part of the overhead measurement.
+Fix: measured the **complete** decision path (0.23-0.26 ms for the learned and
+confidence strategies, about 0.085 ms for the rule-based strategy) and re-ran tuning and
+evaluation with it. Afterwards real and simulated medians agree within about 0.1 ms and
+violation rates are close (worst case 2.9% real vs 2.1% simulated). Simulation remains
+slightly optimistic. The first (isolated-overhead) run is kept in
+`results/quick/system/isolated_overhead/` for transparency. Under it the learned
+selector scored 0.381 instead of 0.373, so the overhead correction removed more than half
+of its apparent advantage.
+
+### Test results (seen conditions x seen budgets, 5 seeds; `results/quick/system/`)
+| Strategy | Utility | Deadline-aware acc | Violation | Mean latency |
+|---|---|---|---|---|
+| A always light | 0.363 | 0.377 | 0.000 | 0.29 ms |
+| B always medium | 0.223 | 0.324 | 0.201 | 1.30 ms |
+| C always heavy | -0.102 | 0.178 | 0.577 | 3.50 ms |
+| D confidence cascade | 0.359 | 0.397 | 0.001 | 1.18 ms |
+| E rules | 0.370 | 0.397 | 0.001 | 0.75 ms |
+| **F learned** | **0.373** | **0.406** | 0.002 | 0.94 ms |
+| G oracle (non-deployable) | 0.460 | 0.477 | 0.000 | 0.42 ms |
+
+Image-level paired bootstrap (1,000 resamples, averaged over 5 seeds): F − E = +0.0030
+[0.0020, 0.0040]; F − A = +0.0096 [0.0085, 0.0106]; F − D = +0.0137 [0.0128, 0.0146].
+The learned selector is the best deployable strategy, but its margin over a simple tuned
+rule is small. The oracle gap (0.087) shows that much better selection is possible in
+principle with better per-sample information.
+
+### Closed-loop simulation (`results/quick/simulation/`, see docs/simulation_methodology.md)
+Success rate over all 9 budgets (3 seeds x 100 episodes): learned 0.267, medium 0.257,
+rules 0.243, confidence 0.239, light 0.179, heavy 0.153, oracle 0.414. Collision rates
+0.07-0.17. Most failures are "stuck" (false hazard detections block every path), so the
+toy world is harsh. Notable: at T = 1, D = 2 ms always-medium (0.25) beats the learned
+selector (0.17), because in this task a late answer only costs a waiting tick, which the
+utility function's late penalty does not reflect (objective mismatch, RQ5).

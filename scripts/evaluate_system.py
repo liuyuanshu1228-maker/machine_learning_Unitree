@@ -29,7 +29,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.analysis.plotting import STRATEGY_COLORS, TIER_COLORS, plt, save, setup  # noqa: E402
+from src.analysis.plotting import STRATEGY_COLORS, TIER_COLORS, plain_log_x, plt, save, setup  # noqa: E402
 from src.data.transforms import to_tensor  # noqa: E402
 from src.evaluation.runner import ALL, StrategyRunner, load_full_overheads, load_tuned, save_tuned  # noqa: E402
 from src.evaluation.system_eval import breakdown, draw_latencies, summarise  # noqa: E402
@@ -243,8 +243,8 @@ def main() -> None:
             s = pb[(pb.strategy == k) & (pb.threads == T)]
             ax.plot(s.deadline, s.deadline_aware_acc, "o-" if k != "G_oracle" else "o:", ms=3,
                     color=STRATEGY_COLORS[k], label=k)
-        ax.set(xscale="log", xticks=cfg["benchmark"]["deadlines_ms"], title=f"{T} thread(s)", xlabel="deadline (ms)")
-        ax.set_xticklabels([str(v) for v in cfg["benchmark"]["deadlines_ms"]])
+        plain_log_x(ax, cfg["benchmark"]["deadlines_ms"])
+        ax.set(title=f"{T} thread(s)", xlabel="deadline (ms)")
     axes[0].set_ylabel("deadline-aware accuracy")
     axes[-1].legend(fontsize=6)
     save(fig, figd / "deadline_aware_accuracy_by_budget.png")
