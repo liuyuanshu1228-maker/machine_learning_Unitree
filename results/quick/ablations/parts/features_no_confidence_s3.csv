@@ -1,0 +1,2 @@
+ablation,seed,utility,deadline_aware_acc,accuracy_ignoring_deadline,violation_rate,mean_latency_ms,p95_latency_ms,frac_light,frac_medium,frac_heavy
+no_confidence,3,0.3690081520426283,0.4037916660308838,0.4046359062194824,0.0014955128205128565,1.0130380890352553,2.6814405,0.7181012820512821,0.20893846153846155,0.07296025641025641
