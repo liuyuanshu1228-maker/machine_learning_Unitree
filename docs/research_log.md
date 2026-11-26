@@ -238,3 +238,81 @@ rules 0.243, confidence 0.239, light 0.179, heavy 0.153, oracle 0.414. Collision
 toy world is harsh. Notable: at T = 1, D = 2 ms always-medium (0.25) beats the learned
 selector (0.17), because in this task a late answer only costs a waiting tick, which the
 utility function's late penalty does not reflect (objective mismatch, RQ5).
+
+---
+
+## Day 06: Scientific analysis
+
+All analyses below use the selector, τ and rule thresholds fitted on Day 04/05 (sched
+partitions). Nothing was retrained or retuned on test data; test sweeps are sensitivity
+curves only.
+
+### Generalisation (`results/quick/generalisation/`, 5 seeds)
+| Scenario | Learned − best static | Learned − best non-learned | Regret to oracle |
+|---|---|---|---|
+| in distribution | +0.010 | +0.003 | 0.087 |
+| unseen severities {2,4} | +0.010 | +0.003 | 0.092 |
+| unseen corruption type (occlusion) | **−0.017** | **−0.017** | 0.127 |
+| unseen thread budget T = 3 | +0.011 | +0.004 | 0.090 |
+| unseen deadlines {1.5,3,6,12} ms | +0.021 | +0.008 | 0.095 |
+| unseen threads and deadlines | +0.021 | +0.012 | 0.107 |
+
+- Budget generalisation works because budgets enter only through the measured latency
+  model (and T = 3 is mapped to a seen budget via the observed probe latency).
+- **Occlusion (unseen type) is a clear negative result (supports H5):** the correctness
+  heads for medium/heavy lose calibration (ECE 0.004 → 0.14-0.15) and ranking quality
+  (AUROC 0.84 → 0.70). The selector over-escalates, and always-light wins.
+- The direct utility-regression selector is never better than the decomposed one by more
+  than 0.001 (worse by up to 0.002).
+
+### Ablations (test, seen settings, 5 seeds; `results/quick/ablations/`)
+| Variant | Utility | Deadline-aware acc |
+|---|---|---|
+| full selector | 0.3728 | 0.406 |
+| without environment features | 0.3628 | 0.395 |
+| without confidence features | 0.3690 | 0.404 |
+| without budget awareness (pooled latency) | 0.3698 | 0.401 |
+| without latency penalties (λ = μ = 0 in decisions) | 0.3680 | 0.409 |
+| no adaptive selection (best static = always light) | 0.3633 | 0.377 |
+
+- Environment (image-statistics) features matter most: without them the selector is no
+  better than always-light. Confidence features add less, which fits the Day 03 finding
+  that confidence becomes unreliable under corruption.
+- Removing the latency penalties raises deadline-aware accuracy slightly but lowers
+  utility (more compute, more violations).
+- Architecture: logistic regression gives no gain over static (0.3637). MLPs give
+  0.371-0.373, and depth beyond [64, 64] does not matter.
+- Training-set size: 400 images already give 0.3708, and 4,000 give 0.3729. The
+  selector's data requirement is small.
+- Utility weighting: with λ = 0.3 (compute expensive) the learned selector (0.313) falls
+  below always-light (0.336) and the rules (0.316). The probe-plus-decision overhead it
+  always pays (about 0.25 ms) dominates the gain from better choices. τ was re-tuned on
+  sched_val for every weighting; the rule thresholds were not re-tuned, so E is slightly
+  disadvantaged off the default weighting.
+- τ sensitivity: the validation and test utility curves of the confidence cascade have
+  the same shape; the validation choice τ = 0.52 is near the test optimum.
+
+### Failure analysis (`results/quick/failures/`)
+- **Confident errors** (confidence >= 0.9 and wrong, averaged over severities,
+  `confident_errors.csv`): under Gaussian noise 27.1% of all medium-model predictions and
+  14.8% of heavy-model predictions are confident errors (light 12.4%); under low light
+  29.8% (medium) and 22.5% (heavy) vs 2.5% (light). Of the errors made under low light,
+  35% (medium) and 27% (heavy) are confident, against 3% for light. The examples figure
+  shows the heavy model confidently predicting "frog" for many noisy images.
+- **Static beats learned** in 9 of 23 analysed slices (`static_vs_learned.csv`): the five
+  tight budgets where escalation is impossible or rare (D = 1 ms at every T; D = 2 ms at
+  1-2 threads; −0.006 to −0.027, mostly decision-overhead cost), the Gaussian noise,
+  low light and motion blur conditions (−0.007 to −0.008), and occlusion (−0.017). The learned selector wins under contrast reduction
+  (+0.058), on clean images (+0.019) and at generous budgets (+0.02).
+- **Decision taxonomy (seed 0):** 23.8% of decisions escalate. 8.1% of decisions are
+  unnecessary escalations (light was already correct), 1.6% are harmful escalations
+  (light correct, escalated model wrong), 3.0% are missed escalations, and 0.2% miss the
+  deadline.
+- **Pareto frontier:** the deployable front is always-light → learned selector (λ sweep)
+  with the rule-based strategy close to it; the confidence cascade is dominated at every
+  τ; static medium/heavy are far inside.
+
+### Follow-up idea (not implemented, to avoid post-hoc design on test)
+Skip the selector when no model other than light can meet the deadline (a budget gate).
+That would remove the tight-deadline losses above; it should be designed and validated
+on the scheduler partitions in future work.

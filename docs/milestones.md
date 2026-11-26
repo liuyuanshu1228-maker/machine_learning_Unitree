@@ -10,7 +10,7 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 | Day 03 | Corruption robustness and latency benchmarking | complete |
 | Day 04 | Learned (MLP) adaptive model selector | complete |
 | Day 05 | System-level evaluation, baselines, closed-loop simulation | complete |
-| Day 06 | Generalisation, ablation, failure analysis | not started |
+| Day 06 | Generalisation, ablation, failure analysis | complete |
 | Day 07 | Research report, reproducibility, tests, CI | not started |
 
 ## Completion checklists
@@ -55,3 +55,12 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 - [x] Real end-to-end latency validation; overhead measurement corrected and documented
 - [x] Closed-loop grid-world simulation with an explicit perception-to-action mechanism
 - [x] Clear separation of classification proxy metrics and simulation metrics
+
+### Day 06
+- [x] Generalisation: unseen corruption type, severities, thread budget, deadlines
+- [x] Ablations: environment / confidence / budget features, latency penalties, adaptivity
+- [x] Sensitivity: utility weighting, architecture, training-set size, tau, deadline sweep
+- [x] Multi-seed statistics (5 seeds; 3 for the costlier sweeps)
+- [x] Failure analysis: confident errors, unnecessary escalation, deadline failures,
+      generalisation degradation, cases where static beats learned
+- [x] Accuracy-efficiency Pareto frontier
