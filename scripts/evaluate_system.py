@@ -37,6 +37,7 @@ from src.models.zoo import TIERS  # noqa: E402
 from src.pipeline import budgets, seen_conditions, true_latency  # noqa: E402
 from src.scheduler.dataset import build_records, expand_budgets  # noqa: E402
 from src.scheduler.features import image_stats, probe_features  # noqa: E402
+from src.scheduler.utility import expected_utility  # noqa: E402
 from src.utils.common import load_split_data, load_trained_models, p  # noqa: E402
 from src.utils.config import load_config  # noqa: E402
 
@@ -75,7 +76,6 @@ def main() -> None:
     if args.stage == "overheads":
         from src.baselines.strategies import rule_based, static_fit_probability
         from src.benchmarking.latency import num_threads, time_callable
-        from src.scheduler.utility import expected_utility
         d = load_split_data(cfg)
         models = load_trained_models(cfg)
         tuned = load_tuned(res / "tuned_baselines.json")
@@ -168,7 +168,6 @@ def main() -> None:
                     with torch.no_grad():
                         ph = runner.p_hat(row)
                     q, m = runner.lat.stats(np.array([D]), np.array([T]), np.array([(t1 - t0) / 1e6]))
-                    from src.scheduler.utility import expected_utility
                     k = int(expected_utility(ph, q, m, D, runner.lam, runner.mu).argmax())
                     if k > 0:
                         with torch.no_grad():

@@ -30,7 +30,7 @@ from src.analysis.plotting import TIER_COLORS, plt, save, setup  # noqa: E402
 from src.evaluation.metrics import expected_calibration_error  # noqa: E402
 from src.evaluation.system_eval import Overheads, draw_latencies, end_to_end, score, summarise  # noqa: E402
 from src.models.zoo import TIERS  # noqa: E402
-from src.pipeline import (budgets, feature_matrix, latency_samples, measure_overheads,  # noqa: E402
+from src.pipeline import (budgets, feature_matrix, measure_overheads,  # noqa: E402
                           seen_conditions, selector_latency_model, true_latency)
 from src.scheduler.dataset import build_records, expand_budgets  # noqa: E402
 from src.scheduler.features import ALL_FEATURES, Standardiser  # noqa: E402

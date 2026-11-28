@@ -19,7 +19,7 @@ from src.baselines.strategies import confidence_cascade  # noqa: E402
 from src.corruptions.corruptions import condition_list, condition_name, corrupt  # noqa: E402
 from src.data.cifar import CLASSES  # noqa: E402
 from src.evaluation.metrics import softmax  # noqa: E402
-from src.evaluation.runner import ALL, PATHS, StrategyRunner, load_full_overheads, load_tuned  # noqa: E402
+from src.evaluation.runner import PATHS, StrategyRunner, load_full_overheads, load_tuned  # noqa: E402
 from src.evaluation.system_eval import draw_latencies, end_to_end, score, summarise  # noqa: E402
 from src.models.zoo import TIERS  # noqa: E402
 from src.pipeline import budgets, seen_conditions, true_latency  # noqa: E402
