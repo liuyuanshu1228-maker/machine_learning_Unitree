@@ -5,7 +5,7 @@ from src.scheduler.dataset import expand_budgets
 from src.scheduler.features import (ALL_FEATURES, Standardiser, budget_features, image_stats,
                                     probe_features)
 from src.scheduler.latency_model import SelectorLatencyModel
-from src.scheduler.selector import MLP, DecomposedSelector, train_mlp
+from src.scheduler.selector import MLP, DecomposedSelector, predict, train_mlp
 from src.scheduler.utility import expected_utility, realised_utility
 
 
@@ -88,12 +88,17 @@ def test_latency_model_ordering_and_unseen_budget_mapping():
 
 # ---------------- selector
 def test_mlp_learns_simple_rule():
+    import torch
+
     rng = np.random.default_rng(0)
     x = rng.normal(size=(2000, 2)).astype(np.float32)
     y = np.stack([(x[:, 0] > 0), (x[:, 1] > 0), np.ones(2000, bool)], 1).astype(np.float32)
+    torch.manual_seed(0)  # initialisation must not depend on which tests ran before
     m = MLP(2, [16], 3)
-    res = train_mlp(m, x[:1500], y[:1500], x[1500:], y[1500:], epochs=30, patience=5)
-    assert res["best_val_loss"] < 0.4
+    res = train_mlp(m, x[:1500], y[:1500], x[1500:], y[1500:], lr=1e-2, epochs=60, patience=10)
+    pred = predict(m, x[1500:], sigmoid=True) > 0.5
+    assert res["best_val_loss"] < 0.45
+    assert (pred == (y[1500:] > 0.5)).mean() > 0.95
 
 
 def test_decomposed_selector_respects_deadline():
