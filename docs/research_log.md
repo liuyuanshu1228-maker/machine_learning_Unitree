@@ -207,9 +207,11 @@ simulated ones (e.g. 18% vs 0% at T = 4, D = 1 ms). Cause: the per-sample latenc
 lookup and expected-utility computation were not part of the overhead measurement.
 Fix: measured the **complete** decision path (0.23-0.26 ms for the learned and
 confidence strategies, about 0.085 ms for the rule-based strategy) and re-ran tuning and
-evaluation with it. Afterwards real and simulated medians agree within about 0.1 ms and
-violation rates are close (worst case 2.9% real vs 2.1% simulated). Simulation remains
-slightly optimistic. The first (isolated-overhead) run is kept in
+evaluation with it. Afterwards real and simulated violation rates are close (worst case 2.9% real
+vs 2.1% simulated). Real median latencies remain 0.1-0.3 ms above simulated ones, so the
+simulation is still optimistic. *Correction (Day 07 claims review): an earlier version of
+this entry, and the Day 05 experiment commit message, said the medians agree "within about
+0.1 ms"; `latency_model_validation.csv` shows gaps up to 0.31 ms.* The first (isolated-overhead) run is kept in
 `results/quick/system/isolated_overhead/` for transparency. Under it the learned
 selector scored 0.381 instead of 0.373, so the overhead correction removed more than half
 of its apparent advantage.
@@ -316,3 +318,30 @@ curves only.
 Skip the selector when no model other than light can meet the deadline (a budget gate).
 That would remove the tight-deadline losses above; it should be designed and validated
 on the scheduler partitions in future work.
+
+---
+
+## Day 07: Research completion
+
+- Added leakage tests (features independent of labels/correctness, disjoint partitions at
+  CIFAR scale, distinct corruption streams per partition, tuning code never builds test
+  records) and result-generation tests; GitHub Actions runs the 90-test CPU suite.
+- **Process mistake, recorded:** the test commit `0627ae1` was made while one test was
+  failing, because `pytest | tail` hid pytest's exit status. The failure was an
+  order-dependent test (model built before seeding the RNG); it was fixed in the next
+  commit (`22033bb`). From then on commands used `set -o pipefail`.
+- Removed unused imports found by pyflakes.
+- Wrote `LEARNING_GUIDE.md`, `report/REPORT.md`, `docs/REPRODUCIBILITY.md`; report
+  tables are generated from `results/quick/` by `scripts/make_report_tables.py`.
+- **Claims review:** every number in the report and README was checked against
+  `report/tables_quick.md`. One overstated claim was found and corrected (simulated vs
+  real median latency agreement, see Day 05). Statements about hypotheses were checked
+  against their falsification criteria in `RESEARCH_PROPOSAL.md`.
+
+### Final status
+| Category | Items |
+|---|---|
+| Completed research (quick mode) | baseline training; robustness and latency benchmarking; selector training and comparison; system-level evaluation (5 seeds, bootstrap); latency-model validation; closed-loop simulation; generalisation; ablations and sensitivity; failure analysis; Pareto frontier |
+| Preliminary | all perception-model results (single seed, short training); simulation (symbolic world, 3 seeds) |
+| Implemented but not executed/tested as an experiment | full mode (`configs/full.yaml`); smoke mode for Day 03-06 scripts; `train.py` multi-seed perception training (`perception_seeds`) is defined in config but not wired into the scripts |
+| Proposed future work | OOD fallback for the selector, budget gate, overhead reduction, task-aligned selector objective, robotics dataset, embedded GPU, early-exit comparison, low-light recalibration |

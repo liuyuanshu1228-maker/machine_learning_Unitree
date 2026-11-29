@@ -11,7 +11,7 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 | Day 04 | Learned (MLP) adaptive model selector | complete |
 | Day 05 | System-level evaluation, baselines, closed-loop simulation | complete |
 | Day 06 | Generalisation, ablation, failure analysis | complete |
-| Day 07 | Research report, reproducibility, tests, CI | not started |
+| Day 07 | Research report, reproducibility, tests, CI | complete |
 
 ## Completion checklists
 
@@ -64,3 +64,11 @@ Actual dates and times are those in the Git history and in `docs/research_log.md
 - [x] Failure analysis: confident errors, unnecessary escalation, deadline failures,
       generalisation degradation, cases where static beats learned
 - [x] Accuracy-efficiency Pareto frontier
+
+### Day 07
+- [x] Leakage, result-generation and configuration tests; GitHub Actions workflow
+- [x] Unused-import cleanup
+- [x] LEARNING_GUIDE.md
+- [x] Research report with generated tables
+- [x] Reproducibility guide (commands, seeds, artefacts, modes, weaknesses)
+- [x] Claims reviewed against actual results; corrections logged
