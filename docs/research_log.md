@@ -6,7 +6,9 @@ development machine as reported by `date` and by Git commit timestamps. Mileston
 share a calendar date.
 
 AI assistance: this project was developed with an AI coding assistant (Claude, Anthropic)
-working under the project owner's direction. Commits carry an `Assisted-by` trailer.
+working under the project owner's direction. (Commit messages originally carried an
+`Assisted-by` trailer; at the project owner's request it was removed from the messages
+before publishing, with timestamps preserved. This disclosure is unchanged.)
 What the project owner has independently reviewed or validated is recorded in
 `report/REPORT.md` (section "AI-assisted development").
 
@@ -326,10 +328,10 @@ on the scheduler partitions in future work.
 - Added leakage tests (features independent of labels/correctness, disjoint partitions at
   CIFAR scale, distinct corruption streams per partition, tuning code never builds test
   records) and result-generation tests; GitHub Actions runs the 90-test CPU suite.
-- **Process mistake, recorded:** the test commit `0627ae1` was made while one test was
+- **Process mistake, recorded:** the test commit `17be713` was made while one test was
   failing, because `pytest | tail` hid pytest's exit status. The failure was an
   order-dependent test (model built before seeding the RNG); it was fixed in the next
-  commit (`22033bb`). From then on commands used `set -o pipefail`.
+  commit (`42095cd`). From then on commands used `set -o pipefail`.
 - Removed unused imports found by pyflakes.
 - Wrote `LEARNING_GUIDE.md`, `report/REPORT.md`, `docs/REPRODUCIBILITY.md`; report
   tables are generated from `results/quick/` by `scripts/make_report_tables.py`.

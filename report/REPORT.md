@@ -241,7 +241,9 @@ an embedded GPU (e.g. Jetson); compare with early-exit architectures.
 ## 12. AI-assisted development
 
 The project was implemented with an AI assistant (Claude, Anthropic) working from the
-project owner's written research brief. Commits carry an `Assisted-by` trailer.
+project owner's written research brief. Commit messages originally carried an
+`Assisted-by` trailer, removed at the owner's request before publishing; this section is
+the disclosure.
 
 **What the project owner did during development (as recorded):** wrote the research brief,
 requirements and milestone structure; downloaded the CIFAR-10 archive; chose the commit
